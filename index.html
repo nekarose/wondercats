@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>아자! 원더캣츠</title>
+<meta name="claude:search" content="여자 배구 감독 시뮬레이션 게임. 선발 여섯 명과 작전, 교체 계획을 세우면 선수들이 3D 코트에서 스스로 경기한다. 감독은 작전타임, 비디오 판독, 선수 교체로 흐름을 바꾼다. 여섯 팀 시즌과 친선 경기. Women's volleyball manager game, 3D, diagonal camera.">
+<meta name="description" content="여자 배구 감독 게임. 선발과 작전을 짜고, 작전타임과 비디오 판독으로 흐름을 바꾼다. 설치 없이 브라우저에서 바로.">
+<link rel="canonical" href="https://nekarose.github.io/wondercats/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="아자! 원더캣츠">
+<meta property="og:description" content="여자 배구 감독 게임. 선발과 작전을 짜고, 작전타임과 비디오 판독으로 흐름을 바꾼다. 설치 없이 브라우저에서 바로.">
+<meta property="og:url" content="https://nekarose.github.io/wondercats/">
+<meta property="og:image" content="https://nekarose.github.io/wondercats/share/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="share/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="share/icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14213a">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body class="load">
+<canvas id="gl" aria-label="배구 경기 화면"></canvas>
+
+<div id="hud">
+  <div id="sb"></div>
+  <div id="flow" aria-hidden="true"><i></i><span>흐름</span></div>
+  <div id="rp">다시 보기</div>
+  <div id="big" aria-live="polite"></div>
+  <div id="tags" aria-hidden="true"></div>
+  <div id="rot" aria-hidden="true"></div>
+  <div id="low">
+    <div id="tip" hidden></div>
+    <p id="say" aria-live="off"></p>
+    <div id="pad" role="group" aria-label="사인"></div>
+    <div id="act">
+      <button data-a="tmo" id="bT"><b>작전타임</b><span></span></button>
+      <button data-a="var" id="bV"><b>비디오 판독</b><span></span></button>
+      <button data-a="board" id="bB"><b>교체 · 작전</b><span></span></button>
+      <div id="spd" role="group" aria-label="진행 속도"><button data-a="speed" data-v="1">1배</button><button data-a="speed" data-v="2">2배</button><button data-a="speed" data-v="4">4배</button></div>
+    </div>
+  </div>
+  <button id="bM" data-a="pause" aria-label="일시정지"><i></i><i></i></button>
+</div>
+
+<div id="var" hidden><header><b>비디오 판독</b><span></span></header><div id="vres"></div></div>
+<div id="load"><b>아자! 원더캣츠</b><i><u></u></i></div>
+<div id="scr"></div>
+<div id="note" role="status"></div>
+<div id="grow" role="status"></div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
