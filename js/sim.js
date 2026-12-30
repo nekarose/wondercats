@@ -71,8 +71,10 @@ export class Match {
   lineup() {
     this.ball = { mode: 'hand' }; const s = this.C[this.serving][0]; this.server = s; this.touch = { t: -1, n: 0, last: null }; this.rally = { n: 0, t0: this.t }; for (const T of this.T) T.sign = T.guess = T.lean = T.srvSign = T.intent = null;
     for (const t of [0, 1]) for (const p of this.C[t]) { p.act = null; p.busy = 0; p.go = 0; p.tt = 0; p.vm = 2.6; const [u, w] = t === this.serving ? this.base(p) : this.recvSpot(p); this.to(p, u, w); }
-    const j = serves(s.d).length; this.to(s, 9.5 + (j ? 2.1 : .5), j ? 1.6 : 1.0);
+    const j = serves(s.d).length; this.to(s, 9.5 + (j ? 2.3 : .8), j ? 1.6 : 1.0, { vm: 4.2 });
   }
+  /** 서버가 엔드라인 뒤 제자리에 서야 서브를 시작한다. 감독이 사인을 빨리 내도 기다린다 */
+  srvReady() { const s = this.server; return this.quick || Math.hypot(s.tx - s.x, s.tz - s.z) < .2; }
   to(p, u, w, o = {}) { const q = wx(p.t, u, w); p.tx = q.x; p.tz = q.z; p.tt = o.tt || 0; p.go = o.go || 0; p.nx = o.nx || null; if (o.vm) p.vm = o.vm; }
   /** 서브를 받는 사람들: 세 명이 기본, 네 명이면 아포짓도, 두 명이면 리베로와 리시브 좋은 아웃사이드만 */
   /** 전위 총공격으로 들어간 공격수는 리시브에서 빠지고 남은 사람이 받는다 */
@@ -88,7 +90,7 @@ export class Match {
 
   step(dt) {
     this.t += dt; this.pt += dt; if (this.over) { this.move(dt); this.fly(dt); return; }
-    if (this.phase === 'pre') { if (this.hold) this.pt = Math.min(this.pt, C.pre - .8); if (this.pt >= C.pre) { this.phase = 'rally'; this.startServe(); } }
+    if (this.phase === 'pre') { if (this.hold) this.pt = Math.min(this.pt, C.pre - .8); if (this.pt >= C.pre && this.srvReady()) { this.phase = 'rally'; this.startServe(); } }
     else if (this.phase === 'rally') { let g = 0; while (this.next && this.t >= this.next.t && g++ < 4) { const n = this.next; this.next = null; n.f(); } }
     else if (this.phase === 'dead') { if (this.hold) this.pt = Math.min(this.pt, C.dead - 1.2); if (!this.dead.ai && this.pt > 1.6) { this.dead.ai = 1; this.aiReview(); } if (this.phase === 'dead' && this.pt >= C.dead) this.settle(); }
     else if (this.phase === 'review') { if (this.pt >= this.rev.len) this.reviewEnd(); }
@@ -128,7 +130,7 @@ export class Match {
 
   // ---------------------------------------------------------------- 서브
   startServe() {
-    const s = this.server, sg = this.T[s.t].srvSign, can = serves(s.d), kd = this.kd = sg?.kind ? (sg.kind === 'std' || can.includes(sg.kind) ? sg.kind : 'std') : this.T[s.t].tac.srv === 0 || this.T[s.t].tac.tgt === 3 ? (can.includes('wob') ? 'wob' : 'std') : can[0] || 'std', j = kd !== 'std'; this.rally = { n: 0, t0: this.t, touches: [] }; const w = uw(s.t, s.x, s.z).w, y = kd === 'power' ? this.reach(s) - .04 : j ? this.reach(s) - .20 : s.d.h / 100 * 1.27 + .10, u = j ? 8.7 : 9.15; const tc = this.t + (j ? 1.75 : 1.25), q = wx(s.t, u, w * .8), b = { ...q, y }; s.vm = 5;
+    const s = this.server, sg = this.T[s.t].srvSign, can = serves(s.d), kd = this.kd = sg?.kind ? (sg.kind === 'std' || can.includes(sg.kind) ? sg.kind : 'std') : this.T[s.t].tac.srv === 0 || this.T[s.t].tac.tgt === 3 ? (can.includes('wob') ? 'wob' : 'std') : can[0] || 'std', j = kd !== 'std'; this.rally = { n: 0, t0: this.t, touches: [] }; const w = uw(s.t, s.x, s.z).w, y = kd === 'power' ? this.reach(s) - .04 : j ? this.reach(s) - .20 : s.d.h / 100 * 1.27 + .10, u = j ? 8.9 : 9.45; const tc = this.t + (j ? 1.75 : 1.25), q = wx(s.t, u, w * .8), b = { ...q, y }; s.vm = 5;
     this.setAct(s, j ? 'jserve' : 'fserve', tc, b, { t0: this.t, rec: .6 }); if (j) this.to(s, u + .45, w * .8 - .2, { tt: tc, go: tc - 1.0 }); else this.to(s, u + .42, w * .8 - .2, { tt: tc - .1, go: tc - .8 }); this.emit('whistle'); this.plan(tc, () => this.serve(b)); this.tire(s, j ? .7 : .2);
   }
   /** 노린 자리를 벗어날 확률. 서브 능력이 낮을수록, 강하게 때릴수록 크다 */
@@ -378,7 +380,8 @@ export class Match {
   }
   aiCoach(t) { const T = this.T[t], o = 1 - t, S = this.score, lose = this.run[o]; if (T.to > 0 && this.phase !== 'timeout' && !this.isSet() && (lose >= 4 || lose >= 3 && S[o] >= this.target() - 6 && S[o] >= S[t])) { this.phase = 'pre'; this.sync(); const best = this.flow * (t ? -1 : 1) < -.35 ? 'rest' : this.r() < .5 ? 'wall' : 'hit'; this.timeout(t, best); if (this.r() < .5) T.tac.tgt = this.r() * 3 | 0; if (this.r() < .4) T.tac.blk = this.r() * 3 | 0; } }
   /** 화면 없이 끝까지. stop(m) 이 참이면 멈춘다 */
-  fast(stop, dt = 1 / 30, max = 4e5) { let n = 0; while (!this.over && n++ < max) { if (this.phase === 'break') { if (stop?.(this)) return n; this.nextSet(); } if (this.phase === 'dead' && this.pt > 1.7 || this.phase === 'pre' || this.phase === 'timeout') this.pt += 1.2; this.step(dt); if (stop?.(this)) return n; } return n; }
+  fast(...a) { this.quick = true; try { return this.skim(...a); } finally { this.quick = false; } }
+  skim(stop, dt = 1 / 30, max = 4e5) { let n = 0; while (!this.over && n++ < max) { if (this.phase === 'break') { if (stop?.(this)) return n; this.nextSet(); } if (this.phase === 'dead' && this.pt > 1.7 || this.phase === 'pre' || this.phase === 'timeout') this.pt += 1.2; this.step(dt); if (stop?.(this)) return n; } return n; }
   mvp() { return this.T.flatMap(T => T.sq).filter(p => p.t === this.winner).sort((a, b) => b.s.pts * 1 + b.s.dig * .25 + b.s.set * .06 - a.s.pts - a.s.dig * .25 - a.s.set * .06)[0]; }
 }
 /** 상대나 자동 운영 팀의 기본 선발 */

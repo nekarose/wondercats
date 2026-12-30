@@ -25,7 +25,7 @@ export class View {
   yawOf(p, m) {
     const n = NETY(p.t), b = m.ball, a = p.act; if (m.phase === 'timeout') return Math.atan2((p.t ? 5.6 : -5.6) - p.x, -5.9 - p.z); if (m.phase === 'dead' || m.phase === 'review' || m.phase === 'over' || m.phase === 'break') return Math.atan2((p.t ? 4.4 : -4.4) - p.x, -p.z);
     if (a && m.t > a.tc - .55 && m.t < a.tc + .3 && !a.fake) { if (a.type === 'set' || a.type === 'jset') return p.t ? -.35 : Math.PI + .35 - 2 * .35; if (a.type === 'dive') return n + clamp(wrap(Math.atan2(a.ball.x - p.x, a.ball.z - p.z) - n), -1.5, 1.5); return n; }
-    if (b.mode === 'hand' || p === m.server && m.phase === 'pre') return n; return n + clamp(wrap(Math.atan2(b.x - p.x, b.z - p.z) - n), -1.05, 1.05);
+    if (p === m.server && m.phase === 'pre' && Math.hypot(p.vx, p.vz) > 1) return Math.atan2(p.vx, p.vz); /* 서브하러 갈 때는 가는 쪽을 보고 뛴다 */ if (b.mode === 'hand' || p === m.server && m.phase === 'pre') return n; return n + clamp(wrap(Math.atan2(b.x - p.x, b.z - p.z) - n), -1.05, 1.05);
   }
   moodOf(p, m) {
     if (m.phase === 'pre') return p === m.server ? M.stand : p.t !== m.serving ? M.ready : p.front ? M.net : M.easy; if (m.phase === 'timeout') return M.huddle; if (m.phase === 'rally') { if (!p.act && p.run > m.t && p.run - m.t < .44) return M.swing; const same = m.touch.t === p.t; return !same && p.front && (m.touch.n || !m.passers(p.t).includes(p)) ? M.net : p.act?.type?.includes('serve') ? M.stand : same && m.touch.n ? M.easy : M.ready; /* 우리 편이 공을 다룰 때는 서서 기다린다 */ }
